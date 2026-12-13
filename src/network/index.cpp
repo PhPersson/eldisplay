@@ -4,7 +4,9 @@ const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eldisplay</title>
   <style>
     :root {
       --bg: #f5f5f7;
@@ -181,11 +183,19 @@ const char index_html[] PROGMEM = R"rawliteral(
 <body>
   <div class="shell">
     <div class="card">
-      <h2>Elpris</h2>
+      <h2 id="title-heading">Elpris</h2>
 
       <form action="/save" method="get">
         <div class="field">
-          <label for="area">Price area</label>
+          <label id="lbl-lang" for="lang">Språk</label>
+          <select id="lang" name="lang">
+            <option value="sv">Svenska</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="lbl-area" for="area">Elprisområde</label>
           <select id="area" name="area">
             <option value="SE1">SE1</option>
             <option value="SE2">SE2</option>
@@ -196,21 +206,75 @@ const char index_html[] PROGMEM = R"rawliteral(
 
         <div class="toggle">
           <div class="toggle-text">
-            <strong>Add tax</strong>
-            <span>Include tax in the shown price.</span>
+            <strong id="lbl-tax-title">Lägg till skatt</strong>
+            <span id="lbl-tax-desc">Räkna in moms och energiskatt i priset.</span>
           </div>
           <input type="checkbox" name="tax" value="1">
         </div>
 
         <div class="field">
-          <label for="threshold">Threshold</label>
+          <label id="lbl-threshold" for="threshold">Prisgräns (SEK)</label>
           <input id="threshold" type="number" step="0.01" name="threshold">
         </div>
 
-        <button type="submit">Save changes</button>
+        <div class="field">
+          <label id="lbl-mode" for="mode">Visningsläge</label>
+          <select id="mode" name="mode">
+            <option id="opt-default" value="default">Standard (nuvarande / kommande)</option>
+            <option id="opt-avg4q" value="avg4q">Snittet de kommande 4 kvartarna</option>
+            <option id="opt-button" value="button">Stor röd/grön knapp (högt/lågt)</option>
+            <option id="opt-arrow" value="arrow">Pil upp/ner för kommande snitt</option>
+          </select>
+        </div>
+
+        <button id="btn-save" type="submit">Spara ändringar</button>
       </form>
     </div>
   </div>
+  <script>
+    (function () {
+      var t = {
+        sv: {
+          "title-heading": "Elpris",
+          "lbl-lang": "Språk",
+          "lbl-area": "Elprisområde",
+          "lbl-tax-title": "Lägg till skatt",
+          "lbl-tax-desc": "Räkna in moms och energiskatt i priset.",
+          "lbl-threshold": "Prisgräns (SEK)",
+          "lbl-mode": "Visningsläge",
+          "opt-default": "Standard (nuvarande / kommande)",
+          "opt-avg4q": "Snittet de kommande 4 kvartarna",
+          "opt-button": "Stor röd/grön knapp (högt/lågt)",
+          "opt-arrow": "Pil upp/ner för kommande snitt",
+          "btn-save": "Spara ändringar"
+        },
+        en: {
+          "title-heading": "Electricity Price",
+          "lbl-lang": "Language",
+          "lbl-area": "Price area",
+          "lbl-tax-title": "Add tax",
+          "lbl-tax-desc": "Include VAT and energy tax in the shown price.",
+          "lbl-threshold": "Threshold (SEK)",
+          "lbl-mode": "Display mode",
+          "opt-default": "Default (current / upcoming)",
+          "opt-avg4q": "Average of next 4 quarters",
+          "opt-button": "Large red/green button (high/low)",
+          "opt-arrow": "Up/down arrow for upcoming average",
+          "btn-save": "Save changes"
+        }
+      };
+      var sel = document.getElementById("lang");
+      function applyLang(code) {
+        var map = t[code] || t.sv;
+        for (var id in map) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = map[id];
+        }
+      }
+      sel.addEventListener("change", function () { applyLang(sel.value); });
+      applyLang(sel.value);
+    })();
+  </script>
 </body>
 </html>
 )rawliteral";
