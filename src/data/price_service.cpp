@@ -248,47 +248,67 @@ bool fetchPriceWindow(bool includeUpcoming) {
     return false;
   }
 
-  float newUpcomingPrice1 = NAN;
-  float newUpcomingPrice2 = NAN;
+  float slots[4] = { newCurrentPrice, NAN, NAN, NAN };
+  float newUpcomingAvg4 = newCurrentPrice;
 
   if (includeUpcoming) {
-    const time_t next1Epoch = nowEpochUtc + stepSeconds;
-    const time_t next2Epoch = nowEpochUtc + 2 * stepSeconds;
+    const int avgSlotCount = (stepSeconds < 3600) ? ((3600 / stepSeconds) <= 4 ? (3600 / stepSeconds) : 4) : 1;
+    const int neededSlots = (avgSlotCount > 3) ? avgSlotCount : 3;
 
-    const bool gotNext1 = readPriceAtEpoch(data, startEpochUtc, stepSeconds, next1Epoch, newUpcomingPrice1);
-    const bool gotNext2 = readPriceAtEpoch(data, startEpochUtc, stepSeconds, next2Epoch, newUpcomingPrice2);
+    bool fetchedTomorrow = false;
+    JsonDocument tomorrowDoc;
+    int tomorrowStep = 0;
+    time_t tomorrowStartUtc = 0;
+    JsonArrayConst tomorrowData;
+    bool hasTomorrow = false;
 
-    if (!gotNext1 || !gotNext2) {
-      JsonDocument tomorrowDoc;
-      int tomorrowStep = 0;
-      time_t tomorrowStartUtc = 0;
-      JsonArrayConst tomorrowData;
+    for (int offset = 1; offset < neededSlots; ++offset) {
+      const time_t targetEpoch = nowEpochUtc + offset * stepSeconds;
+      if (readPriceAtEpoch(data, startEpochUtc, stepSeconds, targetEpoch, slots[offset])) {
+        continue;
+      }
 
-      if (fetchPriceDocument(datePathForOffsetDays(1), tomorrowDoc) &&
-          parsePricePayload(tomorrowDoc, tomorrowStep, tomorrowStartUtc, tomorrowData)) {
-        if (!gotNext1) {
-          readPriceAtEpoch(tomorrowData, tomorrowStartUtc, tomorrowStep, next1Epoch, newUpcomingPrice1);
-        }
-        if (!gotNext2) {
-          readPriceAtEpoch(tomorrowData, tomorrowStartUtc, tomorrowStep, next2Epoch, newUpcomingPrice2);
+      if (!fetchedTomorrow) {
+        fetchedTomorrow = true;
+        if (fetchPriceDocument(datePathForOffsetDays(1), tomorrowDoc) &&
+            parsePricePayload(tomorrowDoc, tomorrowStep, tomorrowStartUtc, tomorrowData)) {
+          hasTomorrow = true;
         }
       }
+
+      if (hasTomorrow) {
+        readPriceAtEpoch(tomorrowData, tomorrowStartUtc, tomorrowStep, targetEpoch, slots[offset]);
+      }
+    }
+
+    float sum = 0.0f;
+    int count = 0;
+    for (int i = 0; i < avgSlotCount; ++i) {
+      if (isfinite(slots[i])) {
+        sum += slots[i];
+        ++count;
+      }
+    }
+    if (count > 0) {
+      newUpcomingAvg4 = roundf((sum / count) * 100.0f) / 100.0f;
     }
   }
 
   Serial.printf(
-    "Prices updated (step=%ds): current=%.2f, next1=%.2f, next2=%.2f\n",
+    "Prices updated (step=%ds): current=%.2f, next1=%.2f, next2=%.2f, avg4=%.2f\n",
     stepSeconds,
     newCurrentPrice,
-    newUpcomingPrice1,
-    newUpcomingPrice2
+    slots[1],
+    slots[2],
+    newUpcomingAvg4
   );
 
   priceStepSeconds = stepSeconds;
   currentPrice = newCurrentPrice;
   if (includeUpcoming) {
-    upcomingPrice1 = newUpcomingPrice1;
-    upcomingPrice2 = newUpcomingPrice2;
+    upcomingPrice1 = slots[1];
+    upcomingPrice2 = slots[2];
+    upcomingAvg4 = newUpcomingAvg4;
   }
 
   return true;

@@ -33,18 +33,30 @@ void handleRestart() {
 }
 
 bool fetchAndDrawPrices() {
+  if (!fetchUpcomingCurrentPrices()) {
+    return false;
+  }
+
+  switch (displayMode) {
+    case DisplayMode::Avg4Quarters:
+      drawAverage4Price(upcomingAvg4, threshold);
+      break;
+    case DisplayMode::StatusButton:
+      drawStatusButton(currentPrice, threshold);
+      break;
+    case DisplayMode::AvgArrow:
+      drawAverageArrow(upcomingAvg4, threshold);
+      break;
+    case DisplayMode::Default:
+    default:
 #if defined(BOARD_ESP32_CYD)
-  if (fetchUpcomingCurrentPrices()) {
-    drawUpcomingPrices(currentPrice, upcomingPrice1, upcomingPrice2, threshold);
-    return true;
-  }
+      drawUpcomingPrices(currentPrice, upcomingPrice1, upcomingPrice2, threshold);
 #else
-  if (fetchCurrentPrice()) {
-    drawCenteredPrice(currentPrice, threshold);
-    return true;
-  }
+      drawCenteredPrice(currentPrice, threshold);
 #endif
-  return false;
+      break;
+  }
+  return true;
 }
 }  // namespace
 
@@ -53,8 +65,8 @@ void setup() {
   delay(500);
 
   setupDisplay();
-  drawCenteredMessage("Starting up");
   loadSettings();
+  drawCenteredMessage((language == Language::English) ? "Starting up" : "Startar...");
   delay(1000);
 
   if (!connectWifi()) {
@@ -66,13 +78,13 @@ void setup() {
   setupMDNS();
 
   if (!setupTime()) {
-    drawCenteredMessage("Time error");
+    drawCenteredMessage((language == Language::English) ? "Time error" : "Tidsfel");
     requestRestart(ERROR_RESTART_DELAY_MS);
     return;
   }
 
   if (!fetchAndDrawPrices()) {
-    drawCenteredMessage("Error");
+    drawCenteredMessage((language == Language::English) ? "Error" : "Fel");
     requestRestart(ERROR_RESTART_DELAY_MS);
     return;
   }
@@ -102,7 +114,7 @@ void loop() {
       } else {
         consecutiveFailures++;
         if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-          drawCenteredMessage("Error");
+          drawCenteredMessage((language == Language::English) ? "Error" : "Fel");
           requestRestart(ERROR_RESTART_DELAY_MS);
         } else {
           nextFetchInterval = RETRY_INTERVAL_MS;

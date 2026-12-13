@@ -73,7 +73,7 @@ bool connectWifi() {
     wifiEventRegistered = true;
   }
 
-  drawCenteredMessage("Connecting...");
+  drawCenteredMessage((language == Language::English) ? "Connecting..." : "Ansluter...");
 
   WiFiManager wifiManager;
   wifiManager.setHostname(MDNS_HOSTNAME);
@@ -86,7 +86,7 @@ bool connectWifi() {
   const bool connected = wifiManager.autoConnect("Eldisplay");
 
   if (!connected) {
-    drawCenteredMessage("WiFi failed");
+    drawCenteredMessage((language == Language::English) ? "WiFi failed" : "WiFi misslyckades");
     Serial.println("WiFi connection failed");
     return false;
   }
