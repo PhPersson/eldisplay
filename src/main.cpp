@@ -63,6 +63,7 @@ void setup() {
   }
 
   setupWeb();
+  setupMDNS();
 
   if (!setupTime()) {
     drawCenteredMessage("Time error");
