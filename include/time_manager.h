@@ -1,4 +1,6 @@
 #pragma once
 #include <Arduino.h>
-void setupTime();
+
+bool setupTime();
 String todayPath();
+String datePathForOffsetDays(int offsetDays);

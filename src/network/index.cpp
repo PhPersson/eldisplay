@@ -4,7 +4,9 @@ const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eldisplay</title>
   <style>
     :root {
       --bg: #f5f5f7;

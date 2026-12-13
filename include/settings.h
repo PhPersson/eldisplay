@@ -1,4 +1,6 @@
 #pragma once
-#include "Arduino.h"
+#include <Arduino.h>
+
+bool isValidPriceArea(const String& area);
 void loadSettings();
-void saveSettings(const String& area, bool tax, float thresh);
+bool saveSettings(const String& area, bool tax, float thresh);

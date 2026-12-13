@@ -1,35 +1,36 @@
 #include "wifi_manager.h"
 #include "display_manager.h"
+#include "app_state.h"
 #include <WiFi.h>
-#include <WiFiManager.h> 
+#include <WiFiManager.h>
 #include <ESPmDNS.h>
 
-void connectWifi() {
-    WiFi.setHostname("eldisplay");
+bool connectWifi() {
+  WiFi.setHostname("eldisplay");
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
 
-    WiFi.mode(WIFI_STA);
+  drawCenteredMessage("Connecting...");
 
-    WiFiManager wifiManager;
-
-    wifiManager.setConnectTimeout(120);
-    wifiManager.setAPCallback(handleWifiStatusMessage);
-
-    drawCenteredMessage("Connecting...");
-
-    bool connected = wifiManager.autoConnect("Eldisplay");
-
-    if (!connected) {
-        drawCenteredMessage("WiFi failed");
-        Serial.println("WiFi connection failed");
-
-        delay(3000);
-    }
-
-    String message = "Connected to WiFi:" + WiFi.SSID();
-    drawConnectedMessage(message.c_str());
-    MDNS.begin("eldisplay");
-    delay(2000);
-}
-void handleWifiStatusMessage(WiFiManager *myWiFiManager) {
+  WiFiManager wifiManager;
+  wifiManager.setConnectTimeout(30);
+  wifiManager.setConfigPortalTimeout(180);
+  wifiManager.setAPCallback([](WiFiManager *mgr) {
     displayConnectionFailedMessage();
+  });
+
+  const bool connected = wifiManager.autoConnect("Eldisplay");
+
+  if (!connected) {
+    drawCenteredMessage("WiFi failed");
+    Serial.println("WiFi connection failed");
+    return false;
+  }
+
+  drawConnectedMessage("WiFi: " + WiFi.SSID());
+  if (!MDNS.begin("eldisplay")) {
+    Serial.println("mDNS responder failed to start");
+  }
+  delay(2000);
+  return true;
 }
