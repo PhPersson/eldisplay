@@ -14,11 +14,19 @@ enum class Language : uint8_t {
   English = 1,
 };
 
+enum class DisplayOrientation : uint8_t {
+  Deg0 = 0,
+  Deg90 = 1,
+  Deg180 = 2,
+  Deg270 = 3,
+};
+
 extern String priceArea;
 extern bool addTax;
 extern float threshold;
 extern DisplayMode displayMode;
 extern Language language;
+extern DisplayOrientation displayOrientation;
 
 extern float currentPrice;
 extern float upcomingPrice1;

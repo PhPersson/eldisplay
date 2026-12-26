@@ -227,6 +227,16 @@ const char index_html[] PROGMEM = R"rawliteral(
           </select>
         </div>
 
+        <div class="field">
+          <label id="lbl-orientation" for="orientation">Skärmorientering</label>
+          <select id="orientation" name="orientation">
+            <option id="opt-rot0" value="0">0° (Standard)</option>
+            <option id="opt-rot90" value="90">90°</option>
+            <option id="opt-rot180" value="180">180°</option>
+            <option id="opt-rot270" value="270">270°</option>
+          </select>
+        </div>
+
         <button id="btn-save" type="submit">Spara ändringar</button>
       </form>
     </div>
@@ -246,6 +256,11 @@ const char index_html[] PROGMEM = R"rawliteral(
           "opt-avg4q": "Snittet de kommande 4 kvartarna",
           "opt-button": "Stor röd/grön knapp (högt/lågt)",
           "opt-arrow": "Pil upp/ner för kommande snitt",
+          "lbl-orientation": "Skärmorientering",
+          "opt-rot0": "0° (Standard)",
+          "opt-rot90": "90°",
+          "opt-rot180": "180°",
+          "opt-rot270": "270°",
           "btn-save": "Spara ändringar"
         },
         en: {
@@ -260,6 +275,11 @@ const char index_html[] PROGMEM = R"rawliteral(
           "opt-avg4q": "Average of next 4 quarters",
           "opt-button": "Large red/green button (high/low)",
           "opt-arrow": "Up/down arrow for upcoming average",
+          "lbl-orientation": "Screen orientation",
+          "opt-rot0": "0° (Default)",
+          "opt-rot90": "90°",
+          "opt-rot180": "180°",
+          "opt-rot270": "270°",
           "btn-save": "Save changes"
         }
       };
