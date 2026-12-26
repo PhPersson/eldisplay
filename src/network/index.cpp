@@ -7,18 +7,60 @@ const char index_html[] PROGMEM = R"rawliteral(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eldisplay</title>
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("eldisplay-theme");
+        if (saved === "dark" || saved === "light") {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f5f5f7;
+      --bg-gradient: radial-gradient(circle at top, #ffffff 0%, #f5f5f7 45%, #ececf0 100%);
       --card: rgba(255, 255, 255, 0.72);
       --card-border: rgba(255, 255, 255, 0.55);
       --text: #1d1d1f;
       --muted: #6e6e73;
       --accent: #0071e3;
       --accent-hover: #0077ed;
+      --accent-shadow: 0 10px 24px rgba(0, 113, 227, 0.22);
       --input-bg: rgba(255, 255, 255, 0.82);
+      --input-border: rgba(0, 0, 0, 0.08);
+      --input-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      --toggle-bg: rgba(255, 255, 255, 0.58);
+      --toggle-border: rgba(0, 0, 0, 0.06);
+      --switch-bg: #d2d2d7;
       --shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
       --radius: 24px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b0b0f;
+      --bg-gradient: radial-gradient(circle at top, #1c1c24 0%, #111116 45%, #09090d 100%);
+      --card: rgba(28, 28, 30, 0.78);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --accent-shadow: 0 10px 24px rgba(10, 132, 255, 0.28);
+      --input-bg: rgba(44, 44, 46, 0.85);
+      --input-border: rgba(255, 255, 255, 0.10);
+      --input-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --toggle-bg: rgba(44, 44, 46, 0.62);
+      --toggle-border: rgba(255, 255, 255, 0.08);
+      --switch-bg: #48484a;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -30,8 +72,10 @@ const char index_html[] PROGMEM = R"rawliteral(
       padding: 0;
       min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-      background: radial-gradient(circle at top, #ffffff 0%, #f5f5f7 45%, #ececf0 100%);
+      background: var(--bg-gradient);
+      background-color: var(--bg);
       color: var(--text);
+      transition: background 180ms ease, color 180ms ease;
     }
 
     body {
@@ -56,13 +100,58 @@ const char index_html[] PROGMEM = R"rawliteral(
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 28px;
+      transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
     }
 
     h2 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.03em;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--input-shadow);
+      flex: 0 0 auto;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .icon-sun {
+      display: block;
     }
 
     .field {
@@ -81,7 +170,7 @@ const char index_html[] PROGMEM = R"rawliteral(
     select,
     input[type="number"] {
       width: 100%;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--input-border);
       background: var(--input-bg);
       color: var(--text);
       border-radius: 16px;
@@ -90,7 +179,8 @@ const char index_html[] PROGMEM = R"rawliteral(
       outline: none;
       appearance: none;
       -webkit-appearance: none;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+      box-shadow: var(--input-shadow);
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
     }
 
     .toggle {
@@ -101,8 +191,9 @@ const char index_html[] PROGMEM = R"rawliteral(
       gap: 16px;
       padding: 14px 16px;
       border-radius: 18px;
-      background: rgba(255,255,255,0.58);
-      border: 1px solid rgba(0,0,0,0.06);
+      background: var(--toggle-bg);
+      border: 1px solid var(--toggle-border);
+      transition: background 180ms ease, border-color 180ms ease;
     }
 
     .toggle-text {
@@ -126,11 +217,12 @@ const char index_html[] PROGMEM = R"rawliteral(
       height: 28px;
       appearance: none;
       -webkit-appearance: none;
-      background: #d2d2d7;
+      background: var(--switch-bg);
       border-radius: 999px;
       position: relative;
       cursor: pointer;
       flex: 0 0 auto;
+      transition: background 180ms ease;
     }
 
     input[type="checkbox"]::after {
@@ -142,7 +234,7 @@ const char index_html[] PROGMEM = R"rawliteral(
       height: 22px;
       border-radius: 50%;
       background: white;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
       transition: transform 180ms ease;
     }
 
@@ -154,7 +246,7 @@ const char index_html[] PROGMEM = R"rawliteral(
       transform: translateX(16px);
     }
 
-    button {
+    button[type="submit"] {
       width: 100%;
       margin-top: 24px;
       border: 0;
@@ -165,7 +257,11 @@ const char index_html[] PROGMEM = R"rawliteral(
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 113, 227, 0.22);
+      box-shadow: var(--accent-shadow);
+    }
+
+    button[type="submit"]:hover {
+      background: var(--accent-hover);
     }
 
     @media (max-width: 480px) {
@@ -183,7 +279,26 @@ const char index_html[] PROGMEM = R"rawliteral(
 <body>
   <div class="shell">
     <div class="card">
-      <h2 id="title-heading">Elpris</h2>
+      <div class="header-row">
+        <h2 id="title-heading">Elpris</h2>
+        <button id="btn-theme" class="theme-toggle" type="button" aria-pressed="false" aria-label="Mörkt läge" title="Mörkt läge">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="lbl-theme">Mörkt läge</span>
+        </button>
+      </div>
 
       <form action="/save" method="get">
         <div class="field">
@@ -261,7 +376,9 @@ const char index_html[] PROGMEM = R"rawliteral(
           "opt-rot90": "90°",
           "opt-rot180": "180°",
           "opt-rot270": "270°",
-          "btn-save": "Spara ändringar"
+          "btn-save": "Spara ändringar",
+          "theme-dark": "Mörkt läge",
+          "theme-light": "Ljust läge"
         },
         en: {
           "title-heading": "Electricity Price",
@@ -280,17 +397,41 @@ const char index_html[] PROGMEM = R"rawliteral(
           "opt-rot90": "90°",
           "opt-rot180": "180°",
           "opt-rot270": "270°",
-          "btn-save": "Save changes"
+          "btn-save": "Save changes",
+          "theme-dark": "Dark mode",
+          "theme-light": "Light mode"
         }
       };
       var sel = document.getElementById("lang");
+      var themeBtn = document.getElementById("btn-theme");
+      var themeLbl = document.getElementById("lbl-theme");
+
+      function updateThemeButton() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        var map = t[sel.value] || t.sv;
+        var label = isDark ? map["theme-light"] : map["theme-dark"];
+        themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.setAttribute("title", label);
+        themeLbl.textContent = label;
+      }
+
       function applyLang(code) {
         var map = t[code] || t.sv;
         for (var id in map) {
           var el = document.getElementById(id);
           if (el) el.textContent = map[id];
         }
+        updateThemeButton();
       }
+
+      themeBtn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("eldisplay-theme", next); } catch (e) {}
+        updateThemeButton();
+      });
+
       sel.addEventListener("change", function () { applyLang(sel.value); });
       applyLang(sel.value);
     })();
