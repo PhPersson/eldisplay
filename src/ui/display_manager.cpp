@@ -70,12 +70,32 @@ void formatStepLabel(int stepSeconds, int multiplier, char* buf, size_t bufSize)
   }
 }
 
+#if defined(BOARD_ESP32_GC9A01_ROUND)
+constexpr uint8_t BASE_ROTATION = 0;
+#elif defined(BOARD_ESP32_LCD2_ST7789)
+constexpr uint8_t BASE_ROTATION = 1;
+#elif defined(BOARD_ESP32_CYD)
+constexpr uint8_t BASE_ROTATION = 6;
+#endif
+
+uint8_t resolvedRotation(DisplayOrientation orientation) {
+  const uint8_t step = static_cast<uint8_t>(orientation) & 3;
+  // Preserve bit 2 (hardware mirror flag) while stepping the 90-degree rotation.
+  return (BASE_ROTATION & 4) | (((BASE_ROTATION & 3) + step) & 3);
+}
+
 void drawPriceRow(const char* label, float price, float thresh, int y) {
   char line[32];
   if (isfinite(price)) {
     snprintf(line, sizeof(line), "%s: %.2f SEK", label, price);
   } else {
     snprintf(line, sizeof(line), "%s: --", label);
+  }
+
+  const int maxWidth = lcd.width() - 12;
+  lcd.setFont(&fonts::Font4);
+  if (lcd.textWidth(line) > maxWidth) {
+    lcd.setFont(&fonts::Font2);
   }
 
   lcd.setTextColor(priceColor(price, thresh), TFT_BLACK);
@@ -86,12 +106,8 @@ void drawPriceRow(const char* label, float price, float thresh, int y) {
 
 void setupDisplay() {
   lcd.init();
-#if defined(BOARD_ESP32_GC9A01_ROUND)
-  lcd.setRotation(0);
-#elif defined(BOARD_ESP32_LCD2_ST7789)
-  lcd.setRotation(1);
-#elif defined(BOARD_ESP32_CYD)
-  lcd.setRotation(6);
+  lcd.setRotation(resolvedRotation(displayOrientation));
+#if defined(BOARD_ESP32_CYD)
   lcd.invertDisplay(true);
 #endif
   lcd.setBrightness(180);
@@ -247,9 +263,11 @@ void drawUpcomingPrices(
   formatStepLabel(priceStepSeconds, 1, label1, sizeof(label1));
   formatStepLabel(priceStepSeconds, 2, label2, sizeof(label2));
 
-  drawPriceRow(isEnglish() ? "Now" : "Nu", currPrice, thresholdValue, 80);
-  drawPriceRow(label1, nextPrice1, thresholdValue, 125);
-  drawPriceRow(label2, nextPrice2, thresholdValue, 170);
+  const int centerY = (lcd.height() / 2) + 5;
+  const int rowStep = 45;
+  drawPriceRow(isEnglish() ? "Now" : "Nu", currPrice, thresholdValue, centerY - rowStep);
+  drawPriceRow(label1, nextPrice1, thresholdValue, centerY);
+  drawPriceRow(label2, nextPrice2, thresholdValue, centerY + rowStep);
 
   lcd.setTextDatum(top_left);
 }

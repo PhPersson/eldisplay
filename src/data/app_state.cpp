@@ -5,6 +5,7 @@ bool addTax = false;
 float threshold = 1.0f;
 DisplayMode displayMode = DisplayMode::Default;
 Language language = Language::Swedish;
+DisplayOrientation displayOrientation = DisplayOrientation::Deg0;
 
 float currentPrice = 0.0f;
 float upcomingPrice1 = NAN;

@@ -29,7 +29,7 @@ static bool parseThresholdParam(const String& raw, float& outValue) {
 void setupWeb() {
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
     String html;
-    html.reserve(strlen_P(index_html) + 80);
+    html.reserve(strlen_P(index_html) + 96);
     html = FPSTR(index_html);
 
     const String activeLang = languageToString(language);
@@ -47,6 +47,9 @@ void setupWeb() {
 
     const String activeMode = displayModeToString(displayMode);
     html.replace("value=\"" + activeMode + "\">", "value=\"" + activeMode + "\" selected>");
+
+    const String activeOrientation = displayOrientationToString(displayOrientation);
+    html.replace("value=\"" + activeOrientation + "\">", "value=\"" + activeOrientation + "\" selected>");
 
     html.replace("name=\"threshold\">", "name=\"threshold\" value=\"" + String(threshold, 2) + "\">");
     if (addTax) {
@@ -97,9 +100,19 @@ void setupWeb() {
       }
     }
 
+    DisplayOrientation newOrientation = displayOrientation;
+    if (request->hasParam("orientation")) {
+      if (!parseDisplayOrientation(request->getParam("orientation")->value(), newOrientation)) {
+        request->send(400, "text/html; charset=utf-8",
+          en ? "<h3>Invalid screen orientation</h3><p><a href=\"/\">Back</a></p>"
+             : "<h3>Ogiltig skärmorientering</h3><p><a href=\"/\">Tillbaka</a></p>");
+        return;
+      }
+    }
+
     const bool tax = request->hasParam("tax");
 
-    if (!saveSettings(area, tax, newThreshold, newMode, newLang)) {
+    if (!saveSettings(area, tax, newThreshold, newMode, newLang, newOrientation)) {
       request->send(500, "text/html; charset=utf-8",
         en ? "<h3>Failed to save settings</h3><p><a href=\"/\">Back</a></p>"
            : "<h3>Kunde inte spara inställningar</h3><p><a href=\"/\">Tillbaka</a></p>");

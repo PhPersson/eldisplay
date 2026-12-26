@@ -64,8 +64,8 @@ void setup() {
   Serial.begin(115200);
   delay(500);
 
-  setupDisplay();
   loadSettings();
+  setupDisplay();
   drawCenteredMessage((language == Language::English) ? "Starting up" : "Startar...");
   delay(1000);
 
